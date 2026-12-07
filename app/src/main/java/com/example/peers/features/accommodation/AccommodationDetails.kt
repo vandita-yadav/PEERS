@@ -382,7 +382,7 @@ fun AccommodationDetails(
             }
 
             DetailSection("Contact & Contributor")
-            val ownerPhone = listing.contactPhone.ifBlank { "+91 98140 11200" }
+            val ownerPhone = listing.contactPhone.trim()
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     contentAlignment = Alignment.Center,
@@ -400,28 +400,30 @@ fun AccommodationDetails(
                 }
                 Column(Modifier.weight(1f).padding(start = 12.dp)) {
                     Text(
-                        listing.contributorName.ifBlank { "PEERS student" },
+                        listing.contributorName.ifBlank { "PEERS Contributor" },
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                     )
                     Text(
-                        "Contact: $ownerPhone",
+                        if (ownerPhone.isNotBlank()) "Contact: $ownerPhone" else "Tap Enquire below to message contributor",
                         style = MaterialTheme.typography.bodySmall,
                         color = PeersPrimaryIndigo,
                         fontWeight = FontWeight.Medium,
                     )
                 }
-                OutlinedButton(
-                    onClick = {
-                        val clean = ownerPhone.filter { it.isDigit() || it == '+' }
-                        runCatching {
-                            context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$clean")))
-                        }
-                    },
-                    shape = RoundedCornerShape(12.dp),
-                ) {
-                    Icon(Icons.Rounded.Call, contentDescription = "Call", modifier = Modifier.size(16.dp))
-                    Text("  Call")
+                if (ownerPhone.isNotBlank()) {
+                    OutlinedButton(
+                        onClick = {
+                            val clean = ownerPhone.filter { it.isDigit() || it == '+' }
+                            runCatching {
+                                context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$clean")))
+                            }
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                    ) {
+                        Icon(Icons.Rounded.Call, contentDescription = "Call", modifier = Modifier.size(16.dp))
+                        Text("  Call")
+                    }
                 }
             }
 

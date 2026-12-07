@@ -53,7 +53,7 @@ import androidx.compose.ui.unit.sp
 import com.example.peers.ui.theme.PeersLavender
 import com.example.peers.ui.theme.PeersPrimaryIndigo
 
-private const val INVITE_LINK = "https://play.google.com/store/apps/details?id=com.example.peers"
+private const val INVITE_LINK = "https://play.google.com/store/apps/details?id=com.peercampus.app"
 private const val SHARE_MESSAGE =
     "Check out PEERS — the student community app for people, communities & opportunities that matter to you! Download: $INVITE_LINK"
 

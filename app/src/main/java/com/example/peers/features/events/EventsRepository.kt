@@ -140,7 +140,7 @@ class EventsRepository(
                         "emoji" to event.emoji,
                         "capacity" to event.capacity,
                         "attendeeCount" to if (attending) 1 else 0,
-                        "createdBy" to "peers_seed",
+                        "createdBy" to "campus_curated",
                         "createdAt" to FieldValue.serverTimestamp(),
                     )
                 )

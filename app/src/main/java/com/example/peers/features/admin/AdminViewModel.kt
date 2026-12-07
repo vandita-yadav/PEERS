@@ -241,8 +241,8 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
             cache.emitUnifiedNotification(
                 title = "Admin Alert: $t",
                 body = m,
-                type = "info",
-                prefKey = "notif_events",
+                type = "announcement",
+                prefKey = "notif_announcements",
             )
             val myUid = auth.currentUser?.uid
             _state.value.users.forEach { user ->
@@ -251,8 +251,8 @@ class AdminViewModel(application: Application) : AndroidViewModel(application) {
                         cache.emitUnifiedNotification(
                             title = "Admin Alert: $t",
                             body = m,
-                            type = "info",
-                            prefKey = "notif_events",
+                            type = "announcement",
+                            prefKey = "notif_announcements",
                             targetUid = user.uid,
                         )
                     }

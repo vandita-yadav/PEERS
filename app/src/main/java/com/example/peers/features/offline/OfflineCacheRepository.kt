@@ -436,7 +436,7 @@ class OfflineCacheRepository private constructor(context: Context) {
         }
     }
 
-    /** Small demo seed so the notifications screen is immediately helpful. */
+    /** Single clean welcome notice so fresh installs do not show fabricated reply counts. */
     private fun seedDemoNotifications() {
         scope.launch {
             if (dao.notificationRows().isNotEmpty()) return@launch
@@ -444,22 +444,12 @@ class OfflineCacheRepository private constructor(context: Context) {
             dao.upsertNotifications(
                 listOf(
                     NotificationCacheEntity(
-                        id = "demo-event-welcome",
-                        title = "Upcoming Event: Freshers' Induction",
-                        body = "Freshers' Cultural Induction Night at Shanti Devi Mittal Auditorium (Block 35).",
+                        id = "welcome-peers",
+                        title = "Welcome to PEERS",
+                        body = "Explore campus events, off-campus housing, discussions, and AI student guidance right from Home.",
                         emoji = "",
                         timestampMillis = now - 60_000,
                         isUnread = true,
-                        type = "info",
-                        remoteBacked = false,
-                    ),
-                    NotificationCacheEntity(
-                        id = "demo-forum-welcome",
-                        title = "New Replies in PG & Rooms",
-                        body = "Fellow students shared reviews for Law Gate & Simar Enclave stays.",
-                        emoji = "",
-                        timestampMillis = now - 26 * 60 * 60_000,
-                        isUnread = false,
                         type = "info",
                         remoteBacked = false,
                     ),

@@ -1,10 +1,14 @@
 package com.example.peers.features.dashboard
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -74,6 +78,7 @@ import com.example.peers.features.checklist.ChecklistScreen
 import com.example.peers.features.contacts.ImportantContactsScreen
 import com.example.peers.features.dashboard.components.InviteFriendSheet
 import com.example.peers.features.dashboard.components.PeersHeader
+import com.example.peers.features.notifications.PeersNotificationHelper
 import com.example.peers.features.events.EventsScreen
 import com.example.peers.features.forum.ForumScreen
 import com.example.peers.features.profile.EditProfileScreen
@@ -105,6 +110,8 @@ fun DashboardScreen(
     themeMode: PeersThemeMode,
     onToggleTheme: () -> Unit,
     onSetTheme: ((PeersThemeMode) -> Unit)? = null,
+    initialOpenNotifications: Boolean = false,
+    onNotificationIntentConsumed: () -> Unit = {},
     onSignOut: () -> Unit,
     onDeleteAccount: (onError: (String) -> Unit) -> Unit = {},
     dashboardViewModel: DashboardViewModel = viewModel(),
@@ -137,6 +144,36 @@ fun DashboardScreen(
     val actionMessage by dashboardViewModel.actionMessage.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val isAdmin = AdminConfig.isAdmin(user?.email, context)
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { }
+
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= 33 && !PeersNotificationHelper.hasNotificationPermission(context)) {
+            val prefs = context.getSharedPreferences("peers_settings", Context.MODE_PRIVATE)
+            if (!prefs.getBoolean("asked_notif_on_entry", false)) {
+                prefs.edit().putBoolean("asked_notif_on_entry", true).apply()
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+
+    LaunchedEffect(initialOpenNotifications) {
+        if (initialOpenNotifications) {
+            showEditProfile = false
+            showProfile = false
+            showAccommodation = false
+            showRentals = false
+            showContacts = false
+            showBudget = false
+            showChecklist = false
+            showAssistant = false
+            showAdmin = false
+            showNotifications = true
+            onNotificationIntentConsumed()
+        }
+    }
 
     LaunchedEffect(user?.email) {
         if (user?.email?.isNotBlank() == true) {

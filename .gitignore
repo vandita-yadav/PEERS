@@ -26,3 +26,9 @@ updated changes information.txt
 app crash report/
 numbers and contacts/
 google-services.json
+keystore.properties
+*.jks
+*.keystore
+*.aab
+~$*
+PEERS_PlayStore_Deployment_Kit/

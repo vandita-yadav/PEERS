@@ -248,6 +248,8 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
                     val prefKey = when (notif.type.lowercase()) {
                         "roommate", "roommate_request", "roommate_accepted", "accommodation_enquiry" -> "notif_room"
                         "forum" -> "notif_forum"
+                        "marketplace" -> "notif_marketplace"
+                        "announcement" -> "notif_announcements"
                         else -> "notif_events"
                     }
                     PeersNotificationHelper.showSystemNotification(
@@ -287,6 +289,23 @@ class DashboardViewModel(application: Application) : AndroidViewModel(applicatio
             runCatching { cache.syncPending() }
             runCatching { cache.refreshNotificationsNow() }
             onComplete()
+        }
+    }
+
+    /** Persists Accept / Decline action on a roommate request notification and updates Firestore if linked. */
+    fun respondToRoommateNotification(notification: PeerNotification, accept: Boolean) {
+        viewModelScope.launch {
+            val resolvedKey = if (accept) "accepted" else "declined"
+            cache.resolveNotificationAction(notification.id, resolvedKey)
+            val requestId = notification.actionData.trim()
+            if (requestId.isNotBlank() && !requestId.contains("|")) {
+                runCatching {
+                    firestore.collection("roommateRequests").document(requestId)
+                        .update("status", resolvedKey)
+                        .await()
+                }
+            }
+            _actionMessage.value = if (accept) "Roommate request accepted." else "Roommate request declined."
         }
     }
 

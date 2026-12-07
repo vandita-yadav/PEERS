@@ -78,8 +78,8 @@ object ForumDemo {
                 id = "demo-post-1",
                 title = "PG rooms & apartments worth visiting near campus?",
                 body = "I am shortlisting PGs around Law Gate, Green Valley, and Meheru at $uni. How is Sardar Apartments or Five 50 for inverter backup and Wi-Fi?",
-                authorUid = "demo-aisha",
-                authorName = "Aisha Verma",
+                authorUid = "campus-guide-housing",
+                authorName = "Campus Housing Guide",
                 authorEmoji = "",
                 communityId = "pg_rooms",
                 communityName = "PG & Rooms",
@@ -92,8 +92,8 @@ object ForumDemo {
                 id = "demo-post-2",
                 title = "Placement prep & internship drive schedule this semester",
                 body = "Seniors at $uni, which DSA topics and resume templates helped you clear Round 1 technical interviews last month?",
-                authorUid = "demo-rohan",
-                authorName = "Rohan Mehta",
+                authorUid = "campus-guide-placements",
+                authorName = "Placement Prep Circle",
                 authorEmoji = "",
                 communityId = "placements",
                 communityName = "Placements",
@@ -106,8 +106,8 @@ object ForumDemo {
                 id = "demo-post-3",
                 title = "DSW cultural inductions & club registrations at Block 13",
                 body = "Does anyone know the audition timings for the Division of Arts and Culture (DSW) events at Mittal Auditorium this week?",
-                authorUid = "demo-sana",
-                authorName = "Sana Kapoor",
+                authorUid = "campus-guide-events",
+                authorName = "DSW Student Coordinator",
                 authorEmoji = "",
                 communityId = "events",
                 communityName = "Events",
@@ -120,8 +120,8 @@ object ForumDemo {
                 id = "demo-post-4",
                 title = "Best quick study spots & affordable lunch near academic blocks",
                 body = "Sharing what worked for me at $uni: Unimall quiet tables before 11 AM and meal combos near Block 34.",
-                authorUid = "demo-meera",
-                authorName = "Meera Nair",
+                authorUid = "campus-guide-life",
+                authorName = "Senior Peer Advisor",
                 authorEmoji = "",
                 communityId = "campus_life",
                 communityName = "Campus Life",
@@ -138,27 +138,27 @@ object ForumDemo {
         return when (postId) {
             "demo-post-1" -> listOf(
                 ForumComment(
-                    "demo-comment-1", postId, "demo-rohan", "Rohan Mehta", "",
-                    "Sardar Apartments and Green Valley are both solid — check individual meter rates before locking in.",
+                    "demo-comment-1", postId, "campus-guide-life", "Senior Peer Advisor", "",
+                    "Sardar Apartments and Green Valley are both solid — check individual electricity meter rates before locking in.",
                     ago(30),
                 ),
                 ForumComment(
-                    "demo-comment-2", postId, "demo-sana", "Sana Kapoor", "",
+                    "demo-comment-2", postId, "campus-guide-events", "DSW Student Coordinator", "",
                     "Divjot PG at Simar Enclave also includes inverter backup and RO water. Worth visiting in person.",
                     ago(12),
                 ),
             )
             "demo-post-2" -> listOf(
                 ForumComment(
-                    "demo-comment-3", postId, "demo-meera", "Meera Nair", "",
+                    "demo-comment-3", postId, "campus-guide-placements", "Placement Prep Circle", "",
                     "Focus on arrays, trees, SQL joins, and one clean full-stack or Android project you can explain end-to-end.",
                     ago(60 * 2),
                 ),
             )
             "demo-post-4" -> listOf(
                 ForumComment(
-                    "demo-comment-4", postId, "demo-aisha", "Aisha Verma", "",
-                    "Seconding Unimall morning hours — power sockets on the upper deck are super reliable.",
+                    "demo-comment-4", postId, "campus-guide-housing", "Campus Housing Guide", "",
+                    "Seconding Unimall morning hours — power sockets on the upper deck are reliable for group study.",
                     ago(60 * 20),
                 ),
             )

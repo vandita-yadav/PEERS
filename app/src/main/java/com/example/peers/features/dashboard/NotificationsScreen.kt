@@ -165,8 +165,14 @@ fun NotificationsScreen(
                             NotificationRow(
                                 notification = notification,
                                 resolved = resolvedIds.contains(notification.id) || notification.resolvedState.isNotBlank(),
-                                onAccept = { resolvedIds = resolvedIds + notification.id },
-                                onDecline = { resolvedIds = resolvedIds + notification.id },
+                                onAccept = {
+                                    resolvedIds = resolvedIds + notification.id
+                                    viewModel.respondToRoommateNotification(notification, accept = true)
+                                },
+                                onDecline = {
+                                    resolvedIds = resolvedIds + notification.id
+                                    viewModel.respondToRoommateNotification(notification, accept = false)
+                                },
                                 onMarkAvailable = {
                                     resolvedIds = resolvedIds + notification.id
                                     viewModel.respondToEnquiryNotification(notification, isAvailable = true)
@@ -304,6 +310,8 @@ private fun NotificationRow(
                     val stateText = when (notification.resolvedState) {
                         "available" -> "Marked as Available"
                         "unavailable" -> "Marked as Unavailable"
+                        "accepted" -> "Accepted"
+                        "declined" -> "Declined"
                         else -> "Handled"
                     }
                     Text(

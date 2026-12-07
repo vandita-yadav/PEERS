@@ -43,7 +43,7 @@ class AccommodationViewModel(application: Application) : AndroidViewModel(applic
     private val _reviewedIds = MutableStateFlow<Set<String>>(emptySet())
     val reviewedIds: StateFlow<Set<String>> = _reviewedIds.asStateFlow()
 
-    private val _roommateRequests = MutableStateFlow(demoIncomingRequests)
+    private val _roommateRequests = MutableStateFlow<List<RoommateRequest>>(emptyList())
     val roommateRequests: StateFlow<List<RoommateRequest>> = _roommateRequests.asStateFlow()
 
     private val _seekers = MutableStateFlow(demoSeekers)
@@ -169,7 +169,7 @@ class AccommodationViewModel(application: Application) : AndroidViewModel(applic
     }
 
     private fun refreshRequests() {
-        _roommateRequests.value = (localRequests + remoteRequests + demoIncomingRequests)
+        _roommateRequests.value = (localRequests + remoteRequests)
             .filter { it.id !in cancelledRequestIds }
             .distinctBy { it.id }
     }
@@ -293,15 +293,20 @@ class AccommodationViewModel(application: Application) : AndroidViewModel(applic
     fun sendEnquiry(listing: AccommodationListing, enquiryMessage: String) {
         val user = auth.currentUser
         val meName = user?.displayName?.takeIf { it.isNotBlank() } ?: "A student"
-        val ownerPhone = listing.contactPhone.ifBlank { "+91 98140 11200" }
+        val ownerPhone = listing.contactPhone.ifBlank { "Via PEERS in-app alert" }
         val actionPayload = "${listing.id}|${listing.title}|$ownerPhone|${currentUid}"
         _message.value = "Enquiry sent to ${listing.contributorName.ifBlank { "owner" }}!"
 
         viewModelScope.launch {
             val targetOwner = listing.contributorUid.takeIf { it.isNotBlank() && !listing.isDemo }
+            val contactSuffix = if (listing.contactPhone.isNotBlank()) {
+                " Confirm availability so they see your status & contact number ($ownerPhone)."
+            } else {
+                " Confirm availability to reply to the enquirer."
+            }
             cache.emitUnifiedNotification(
                 title = "Accommodation Enquiry: ${listing.title}",
-                body = "$meName asked about ${listing.title} (${listing.address}): \"${enquiryMessage.trim()}\". Confirm availability so they see your status & contact number ($ownerPhone).",
+                body = "$meName asked about ${listing.title} (${listing.address}): \"${enquiryMessage.trim()}\".$contactSuffix",
                 type = "accommodation_enquiry",
                 prefKey = "notif_room",
                 actionData = actionPayload,
@@ -462,6 +467,7 @@ class AccommodationViewModel(application: Application) : AndroidViewModel(applic
                     body = "$meName wants to share ${listing.title}: \"${message.trim()}\"",
                     type = "roommate_request",
                     prefKey = "notif_room",
+                    actionData = request.id,
                     targetUid = targetOwner,
                 )
             }

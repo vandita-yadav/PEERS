@@ -80,6 +80,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.annotation.DrawableRes
+import com.example.peers.BuildConfig
 import com.example.peers.R
 import com.example.peers.features.dashboard.DashboardUser
 import com.example.peers.features.dashboard.components.PeersSubScreenHeader
@@ -127,9 +128,9 @@ fun SettingsScreen(
     var roomNotifs by remember { mutableStateOf(prefs.getBoolean("notif_room", true)) }
     var eventNotifs by remember { mutableStateOf(prefs.getBoolean("notif_events", true)) }
     var forumNotifs by remember { mutableStateOf(prefs.getBoolean("notif_forum", true)) }
+    var marketNotifs by remember { mutableStateOf(prefs.getBoolean("notif_marketplace", true)) }
 
     var cameraGranted by remember { mutableStateOf(PeersNotificationHelper.hasCameraPermission(context)) }
-    var locationGranted by remember { mutableStateOf(PeersNotificationHelper.hasLocationPermission(context)) }
     var notifGranted by remember { mutableStateOf(PeersNotificationHelper.hasNotificationPermission(context)) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var isDeletingAccount by remember { mutableStateOf(false) }
@@ -144,18 +145,6 @@ fun SettingsScreen(
             Toast.makeText(context, "Camera permission granted.", Toast.LENGTH_SHORT).show()
         } else if (activity != null && !ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.CAMERA)) {
             showAppSettingsPrompt = "Camera"
-        }
-    }
-
-    val locationLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { result ->
-        val granted = result.values.any { it } || PeersNotificationHelper.hasLocationPermission(context)
-        locationGranted = granted
-        if (granted) {
-            Toast.makeText(context, "Location permission granted.", Toast.LENGTH_SHORT).show()
-        } else if (activity != null && !ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.ACCESS_FINE_LOCATION)) {
-            showAppSettingsPrompt = "Location"
         }
     }
 
@@ -320,13 +309,13 @@ fun SettingsScreen(
                     ) {
                         Column(Modifier.weight(1f)) {
                             Text(
-                                "In-App Notifications",
+                                "Push & In-App Alerts",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface,
                             )
                             Text(
-                                "Master switch for student updates",
+                                "Master switch for phone & in-app updates",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -360,6 +349,12 @@ fun SettingsScreen(
                             subtitle = "When classmates reply or upvote your posts",
                             checked = forumNotifs,
                             onToggle = { forumNotifs = it; updateNotif("notif_forum", it) },
+                        )
+                        NotificationToggleItem(
+                            title = "Rentals, Exchange & Lost/Found",
+                            subtitle = "Marketplace buyer interest and item alerts",
+                            checked = marketNotifs,
+                            onToggle = { marketNotifs = it; updateNotif("notif_marketplace", it) },
                         )
                     }
                 }
@@ -492,23 +487,6 @@ fun SettingsScreen(
                         },
                     )
                     PermissionRow(
-                        title = "Location Permission",
-                        description = "Used to show nearby accommodation and campus events",
-                        granted = locationGranted,
-                        onClick = {
-                            if (locationGranted) {
-                                Toast.makeText(context, "Location permission is already granted.", Toast.LENGTH_SHORT).show()
-                            } else {
-                                locationLauncher.launch(
-                                    arrayOf(
-                                        Manifest.permission.ACCESS_FINE_LOCATION,
-                                        Manifest.permission.ACCESS_COARSE_LOCATION,
-                                    )
-                                )
-                            }
-                        },
-                    )
-                    PermissionRow(
                         title = "Phone Notifications",
                         description = "Show PEERS alerts in your phone's notification tray",
                         granted = notifGranted,
@@ -588,11 +566,26 @@ fun SettingsScreen(
                     ActionRow(
                         lightIcon = R.drawable.info_black,
                         darkIcon = R.drawable.info_white,
+                        title = "Privacy Policy & Data Deletion",
+                        subtitle = "View our data practices and deletion policy",
+                        onClick = {
+                            val intent = Intent(
+                                Intent.ACTION_VIEW,
+                                Uri.parse("https://vandita-yadav.github.io/PEERS/"),
+                            )
+                            runCatching { context.startActivity(intent) }
+                        },
+                    )
+                    HorizontalDivider(Modifier.padding(vertical = 10.dp))
+                    ActionRow(
+                        lightIcon = R.drawable.info_black,
+                        darkIcon = R.drawable.info_white,
                         title = "Contact Support",
-                        subtitle = "Reach out to support@peersapp.com",
+                        subtitle = "van22pop576@gmail.com",
                         onClick = {
                             val intent = Intent(Intent.ACTION_SENDTO).apply {
-                                data = Uri.parse("mailto:support@peersapp.com")
+                                data = Uri.parse("mailto:van22pop576@gmail.com")
+                                putExtra(Intent.EXTRA_CC, arrayOf("tanyayadav2552005@gmail.com"))
                                 putExtra(Intent.EXTRA_SUBJECT, "PEERS App Student Support")
                             }
                             runCatching { context.startActivity(intent) }
@@ -609,7 +602,7 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp),
             ) {
                 Text(
-                    "PEERS 1.0 (Build 1)",
+                    "PEERS ${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})",
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

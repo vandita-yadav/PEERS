@@ -1,5 +1,6 @@
 package com.example.peers
 
+import android.content.Intent
 import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import android.widget.Toast
@@ -27,6 +28,7 @@ import com.example.peers.features.auth.AuthMode
 import com.example.peers.features.auth.AuthState
 import com.example.peers.features.auth.AuthViewModel
 import com.example.peers.features.dashboard.DashboardScreen
+import com.example.peers.features.notifications.PeersNotificationHelper
 import com.example.peers.features.onboarding.OnboardingScreens
 import com.example.peers.features.profile.ProfileSetupScreen
 import com.example.peers.ui.theme.PeersTheme
@@ -34,8 +36,14 @@ import com.example.peers.ui.theme.PeersThemeMode
 import com.example.peers.ui.theme.ThemePreferences
 
 class MainActivity : ComponentActivity() {
+    private val openNotificationsOnLaunch = mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        PeersNotificationHelper.ensureChannels(this)
+        openNotificationsOnLaunch.value =
+            intent?.getBooleanExtra(PeersNotificationHelper.EXTRA_OPEN_NOTIFICATIONS, false) == true
+
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.light(AndroidColor.argb(0xF5, 0xF3, 0xF4, 0xF6), AndroidColor.argb(0xFF, 0x1C, 0x1D, 0x24)),
@@ -73,6 +81,8 @@ class MainActivity : ComponentActivity() {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     PeersAuthApp(
                         themeMode = themeMode,
+                        initialOpenNotifications = openNotificationsOnLaunch.value,
+                        onNotificationIntentConsumed = { openNotificationsOnLaunch.value = false },
                         onToggleTheme = {
                             val next = if (themeMode == PeersThemeMode.AestheticLight) PeersThemeMode.NeonDark else PeersThemeMode.AestheticLight
                             onSetTheme(next)
@@ -83,11 +93,21 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.getBooleanExtra(PeersNotificationHelper.EXTRA_OPEN_NOTIFICATIONS, false)) {
+            openNotificationsOnLaunch.value = true
+        }
+    }
 }
 
 @Composable
 private fun PeersAuthApp(
     themeMode: PeersThemeMode,
+    initialOpenNotifications: Boolean,
+    onNotificationIntentConsumed: () -> Unit,
     onToggleTheme: () -> Unit,
     onSetTheme: (PeersThemeMode) -> Unit,
 ) {
@@ -213,6 +233,8 @@ private fun PeersAuthApp(
             val activity = navController.context as ComponentActivity
             DashboardScreen(
                 themeMode = themeMode,
+                initialOpenNotifications = initialOpenNotifications,
+                onNotificationIntentConsumed = onNotificationIntentConsumed,
                 onToggleTheme = onToggleTheme,
                 onSetTheme = onSetTheme,
                 onSignOut = {
